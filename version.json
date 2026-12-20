@@ -1,0 +1,12 @@
+{
+  "version": "4.0.1",
+  "versionCode": 401,
+  "releaseDate": "2026-12-20",
+  "changelog": [
+    "Versione iniziale con sistema di controllo aggiornamenti",
+    "Fix salvataggio automatico all'uscita dal menu di pausa",
+    "Ottimizzazioni mobile e supporto Capacitor"
+  ],
+  "downloadUrl": "https://github.com/navreet2317/MaskedGurnoor-s-tokyo-fight-game/releases/latest",
+  "forceUpdate": true
+}
