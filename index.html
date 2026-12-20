@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050811">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🥷%3C/text%3E%3C/svg%3E">
-<title>MaskedGurnoor 4.1 — Global Ascension</title>
+<title>MaskedGurnoor 4.2 — Global Ascension</title>
 <style>
   :root {
     --bg: #050811;
@@ -884,6 +884,70 @@
     transform: translateX(-50%) translateY(0);
   }
 
+  /* Blocking update gate (forced update) */
+  #updateGate {
+    position: fixed;
+    inset: 0;
+    height: var(--app-h, 100%);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: calc(16px + var(--safe-top)) calc(12px + var(--safe-right)) calc(18px + var(--safe-bot)) calc(12px + var(--safe-left));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    background: rgba(2, 5, 12, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  #updateGate.open { display: flex; animation: fadeIn 0.2s ease; }
+  .update-card {
+    width: min(460px, 100%);
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 22px 20px 18px;
+    border-radius: 24px;
+    border: 2px solid var(--gold);
+    background: linear-gradient(160deg, rgba(20, 32, 58, 0.99), rgba(7, 12, 26, 0.99));
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 40px rgba(255, 207, 86, 0.18);
+    text-align: center;
+    animation: slideUpIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .update-icon { font-size: 44px; line-height: 1; margin-bottom: 8px; filter: drop-shadow(0 0 18px rgba(255, 207, 86, 0.45)); }
+  .update-kicker { font-size: 9px; font-weight: 1000; letter-spacing: 0.16em; color: var(--gold); margin-bottom: 6px; }
+  .update-card h2 { margin: 0 0 8px; font-size: 21px; font-weight: 1000; letter-spacing: -0.01em; color: #fff7dc; }
+  .update-desc { margin: 0 0 14px; font-size: 12px; line-height: 1.55; color: #c8d8ef; }
+  .update-versions { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 12px; }
+  .update-ver { flex: 1; min-width: 0; padding: 9px 8px; border-radius: 14px; border: 1px solid var(--line); background: rgba(6, 12, 24, 0.72); }
+  .update-ver span { display: block; font-size: 8px; font-weight: 900; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 3px; }
+  .update-ver b { display: block; font-size: 15px; font-weight: 1000; overflow-wrap: anywhere; }
+  .update-ver.current b { color: var(--muted); }
+  .update-ver.new { border-color: rgba(255, 207, 86, 0.55); background: rgba(255, 207, 86, 0.08); }
+  .update-ver.new b { color: var(--gold); }
+  .update-arrow { font-size: 18px; font-weight: 1000; color: var(--gold); flex: 0 0 auto; }
+  .update-meta { font-size: 10px; font-weight: 800; color: var(--muted); margin-bottom: 10px; }
+  .update-changelog { text-align: left; margin: 0 0 14px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(6, 12, 24, 0.62); font-size: 11px; line-height: 1.5; color: #dbe7f8; }
+  .update-changelog-title { font-size: 9px; font-weight: 1000; letter-spacing: 0.14em; color: var(--cyan); margin-bottom: 5px; }
+  .update-changelog ul { margin: 0; padding-left: 17px; }
+  .update-changelog li { margin: 3px 0; }
+  .update-btn-primary, .update-btn-secondary, .update-btn-ghost { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; padding: 12px 14px; border-radius: 14px; font-size: 12px; font-weight: 1000; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; }
+  .update-btn-primary { background: linear-gradient(120deg, #ffba26, #ffe072); color: #1c1202; border: 0; box-shadow: 0 10px 30px rgba(255, 180, 40, 0.35); margin-bottom: 9px; }
+  .update-btn-primary:active { transform: scale(0.98); }
+  .update-btn-secondary { background: rgba(18, 30, 52, 0.88); border: 1px solid var(--line); color: var(--text); margin-bottom: 8px; }
+  .update-btn-ghost { background: transparent; border: 1px dashed rgba(147, 168, 200, 0.45); color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .update-btn-ghost[hidden] { display: none; }
+  .update-footnote { margin: 10px 0 0; font-size: 10px; line-height: 1.45; color: var(--muted); }
+  @media (max-height: 520px) {
+    .update-card { padding: 12px 16px 10px; border-radius: 18px; }
+    .update-icon { display: none; }
+    .update-card h2 { font-size: 17px; margin-bottom: 5px; }
+    .update-desc { margin-bottom: 8px; font-size: 11px; }
+    .update-btn-primary, .update-btn-secondary { min-height: 40px; padding: 9px 12px; }
+  }
+
 
   /* NEON UPGRADE LAYER */
   #menuOverlay:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.34;background:
@@ -1263,7 +1327,7 @@
   </div>
 
   <div class="hero">
-    <div class="version-tag">● SHADOW ASCENSION 4.1 • 2.5D COMBAT</div>
+    <div class="version-tag" id="versionTag">● SHADOW ASCENSION 4.2 • 2.5D COMBAT</div>
     <h1 class="logo">
       <span class="top-word">MASKED</span>
       <span class="bot-word">GURNOOR</span>
@@ -1370,6 +1434,28 @@
   </div>
 </div>
 
+<!-- BLOCKING UPDATE GATE -->
+<div id="updateGate" role="alertdialog" aria-modal="true" aria-labelledby="updateGateTitle" aria-describedby="updateGateDesc">
+  <div class="update-card">
+    <div class="update-icon" aria-hidden="true">⬆️</div>
+    <div class="update-kicker">AGGIORNAMENTO OBBLIGATORIO</div>
+    <h2 id="updateGateTitle">Aggiorna prima di continuare</h2>
+    <p class="update-desc" id="updateGateDesc">È disponibile una nuova versione di MaskedGurnoor. Aggiorna il gioco per continuare a giocare.</p>
+    <div class="update-versions">
+      <div class="update-ver current"><span>VERSIONE ATTUALE</span><b id="updateCurrentVersion">v4.2.0</b></div>
+      <div class="update-arrow" aria-hidden="true">→</div>
+      <div class="update-ver new"><span>NUOVA VERSIONE</span><b id="updateRemoteVersion">—</b></div>
+    </div>
+    <div class="update-meta" id="updateMeta"></div>
+    <div class="update-changelog" id="updateChangelog"></div>
+    <a id="updateDownloadBtn" class="update-btn-primary" href="https://github.com/navreet2317/MaskedGurnoor-s-tokyo-fight-game/releases/latest" target="_blank" rel="noopener noreferrer">⬇ AGGIORNA ORA</a>
+    <button id="updateCopyBtn" type="button" class="update-btn-secondary">📋 COPIA LINK AGGIORNAMENTO</button>
+    <button id="updateRecheckBtn" type="button" class="update-btn-secondary">↻ RICONTROLLA AGGIORNAMENTI</button>
+    <button id="updateContinueBtn" type="button" class="update-btn-ghost" hidden>Continua con la versione attuale</button>
+    <p class="update-footnote" id="updateGateFootnote">Il gioco resta bloccato finché non apri il link di aggiornamento.</p>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1378,6 +1464,24 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
+
+  // ==========================================================
+  // LOCAL VERSION & GITHUB UPDATE CHECK
+  // ==========================================================
+  const GAME_VERSION = '4.2.0';
+  const GAME_VERSION_CODE = 420;
+  const UPDATE_CONFIG = {
+    repo: 'navreet2317/MaskedGurnoor-s-tokyo-fight-game',
+    branch: 'main',
+    fallbackBranch: 'master',
+    versionFile: 'version.json',
+    releaseUrl: 'https://github.com/navreet2317/MaskedGurnoor-s-tokyo-fight-game/releases/latest',
+    timeoutMs: 6000
+  };
+  let updateGateActive = false;
+  let updateGateAcknowledged = false;
+  let updateDownloadUrl = UPDATE_CONFIG.releaseUrl;
+  let updateCheckInFlight = false;
 
   // DIAGNOSTICS & ERROR LOGGING (defined before cloud init so offline logs work)
   const diag = { started: new Date().toISOString(), entries: [], errors: 0, warnings: 0 };
@@ -1409,7 +1513,7 @@
   try {
     if (window.supabase?.createClient) {
       cloud = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
     }
   } catch (err) { console.error('Supabase init:', err); }
@@ -1539,6 +1643,7 @@
       <div class="profile-field"><label>NICKNAME ONLINE (PER LA REGISTRAZIONE)</label><input id="cloudUsername" maxlength="18" placeholder="Il tuo nickname"></div>
       <div style="display:flex;gap:8px">
         <button type="button" id="cloudLoginBtn" class="btn-pts" style="flex:1;padding:12px">ACCEDI</button>
+        <button type="button" id="cloudGoogleBtn" class="btn-buy" style="flex:1;padding:12px">ACCEDI CON GOOGLE</button>
         <button type="button" id="cloudRegisterBtn" class="btn-buy" style="flex:1;padding:12px">REGISTRATI</button>
       </div>
       <p class="tiny-note">La registrazione potrebbe richiedere la conferma dell'email, in base alle impostazioni del progetto Supabase.</p>`;
@@ -1583,6 +1688,11 @@
       if (state === 'menu') openProfiles();
       Sound.play('success');
       toast('Accesso online riuscito!');
+    });
+    if ($('cloudGoogleBtn')) $('cloudGoogleBtn').onclick = () => runAction($('cloudGoogleBtn'), 'GOOGLE...', async () => {
+      if (!cloud) { Sound.play('error'); return toast('Connessione Supabase non disponibile'); }
+      const { error } = await cloud.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname } });
+      if (error) { Sound.play('error'); return toast(error.message); }
     });
     if ($('cloudRegisterBtn')) $('cloudRegisterBtn').onclick = () => runAction($('cloudRegisterBtn'), 'CREAZIONE...', async () => {
       if (!email() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email())) { Sound.play('error'); return toast('Inserisci un indirizzo email valido'); }
@@ -1668,7 +1778,7 @@
   // ==========================================================
   window.addEventListener('error', e => log('ERROR', e.message || 'Errore JS', `${e.filename || ''}:${e.lineno || 0}`));
   window.addEventListener('unhandledrejection', e => log('ERROR', 'Promise non gestita', String(e.reason || '')));
-  log('INFO', 'MaskedGurnoor 4.1 Engine avviato');
+  log('INFO', `MaskedGurnoor ${GAME_VERSION} Engine avviato`);
 
   // ==========================================================
   // 25 SPECIAL SWORDS (5 CORE + 20 NEW) & 16 FIGHTERS (6 CORE + 10 NEW)
@@ -3650,6 +3760,7 @@
   }
 
   function start() {
+    if (updateGateActive) { $('updateGate').classList.add('open'); return; }
     if (state === 'play') return;
     Sound.unlock();
     closeModal();
@@ -3681,6 +3792,7 @@
   }
 
   function resumeGame() {
+    if (updateGateActive) { $('updateGate').classList.add('open'); return; }
     if (state !== 'pause' || quitInProgress) return;
     clearAllInputs();
     state = 'play';
@@ -6056,6 +6168,7 @@
   }
 
   window.addEventListener('keydown', e => {
+    if (updateGateActive && !(e.target && e.target.closest && e.target.closest('#updateGate'))) return;
     const target = e.target;
     const typing = !!(target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable));
     const modalOpen = $('modalBackdrop').classList.contains('open');
@@ -6303,6 +6416,214 @@
     window.addEventListener('touchcancel', releaseStickTouch);
   }
 
+  // ==========================================================
+  // UPDATE CHECK & BLOCKING UPDATE GATE
+  // ==========================================================
+  function parseVersionParts(value) {
+    const str = String(value ?? '').trim().replace(/^v/i, '');
+    const m = str.match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.(\d+))?/);
+    if (!m) return null;
+    return [Number(m[1]) || 0, Number(m[2]) || 0, Number(m[3]) || 0, Number(m[4]) || 0];
+  }
+
+  function compareVersions(a, b) {
+    const pa = parseVersionParts(a);
+    const pb = parseVersionParts(b);
+    if (!pa || !pb) return 0;
+    for (let i = 0; i < 4; i++) {
+      if (pa[i] !== pb[i]) return pa[i] > pb[i] ? 1 : -1;
+    }
+    return 0;
+  }
+
+  function updateManifestUrls() {
+    const stamp = Date.now();
+    const urls = [UPDATE_CONFIG.branch, UPDATE_CONFIG.fallbackBranch]
+      .filter((b, i, arr) => b && arr.indexOf(b) === i)
+      .map(branch => `https://raw.githubusercontent.com/${UPDATE_CONFIG.repo}/${branch}/${UPDATE_CONFIG.versionFile}?t=${stamp}`);
+    return urls;
+  }
+
+  function normalizeRemoteVersion(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    let version = data.version;
+    if (typeof version === 'number') version = String(version);
+    if (typeof version !== 'string') version = '';
+    version = version.trim().replace(/^v/i, '').slice(0, 32);
+    if (!parseVersionParts(version)) return null;
+    const rawCode = Number(data.versionCode ?? data.version_code ?? data.build ?? 0);
+    const versionCode = Number.isFinite(rawCode) && rawCode > 0 ? Math.floor(rawCode) : 0;
+    let changelog = [];
+    if (Array.isArray(data.changelog)) {
+      changelog = data.changelog.map(item => String(item ?? '').trim()).filter(Boolean);
+    } else if (typeof data.changelog === 'string' && data.changelog.trim()) {
+      changelog = data.changelog.split(/\r?\n/).map(line => line.replace(/^[\s•\-*]+/, '').trim()).filter(Boolean);
+    }
+    changelog = changelog.slice(0, 12);
+    const pickUrl = (...candidates) => {
+      for (const candidate of candidates) {
+        if (typeof candidate === 'string' && /^https?:\/\//i.test(candidate.trim())) return candidate.trim().slice(0, 500);
+      }
+      return UPDATE_CONFIG.releaseUrl;
+    };
+    const downloadUrl = pickUrl(data.downloadUrl, data.updateUrl, data.releaseUrl, data.url);
+    const updateUrl = pickUrl(data.updateUrl, data.downloadUrl, data.releaseUrl, data.url);
+    const releaseDate = (typeof data.releaseDate === 'string' || typeof data.releaseDate === 'number')
+      ? String(data.releaseDate).trim().slice(0, 40) : '';
+    return { version, versionCode, releaseDate, changelog, downloadUrl, updateUrl };
+  }
+
+  function isRemoteVersionNewer(info) {
+    const cmp = compareVersions(info.version, GAME_VERSION);
+    if (cmp > 0) return true;
+    if (cmp === 0 && info.versionCode > GAME_VERSION_CODE) return true;
+    return false;
+  }
+
+  async function fetchUpdateManifest() {
+    let lastError = null;
+    for (const url of updateManifestUrls()) {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => { try { controller.abort(); } catch (_) {} }, UPDATE_CONFIG.timeoutMs) : 0;
+      try {
+        const res = await fetch(url, {
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined,
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!res.ok) { lastError = new Error('HTTP ' + res.status); continue; }
+        const data = await res.json();
+        return { data, url };
+      } catch (err) {
+        lastError = err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+    throw lastError || new Error('version.json non raggiungibile');
+  }
+
+  function renderUpdateGate(info) {
+    updateDownloadUrl = info.downloadUrl || info.updateUrl || UPDATE_CONFIG.releaseUrl;
+    const wasAcknowledged = updateGateActive && updateGateAcknowledged;
+    updateGateAcknowledged = wasAcknowledged;
+    $('updateCurrentVersion').textContent = 'v' + GAME_VERSION;
+    $('updateRemoteVersion').textContent = 'v' + info.version + (info.versionCode ? ` · build ${info.versionCode}` : '');
+    const metaParts = [];
+    if (info.releaseDate) metaParts.push('📅 ' + info.releaseDate);
+    const meta = $('updateMeta');
+    if (meta) { meta.textContent = metaParts.join(' • '); meta.style.display = metaParts.length ? '' : 'none'; }
+    const list = $('updateChangelog');
+    if (list) {
+      if (info.changelog.length) {
+        list.innerHTML = '<div class="update-changelog-title">NOVITÀ</div><ul>' + info.changelog.map(line => '<li>' + safeText(line) + '</li>').join('') + '</ul>';
+        list.style.display = '';
+      } else {
+        list.innerHTML = '';
+        list.style.display = 'none';
+      }
+    }
+    const link = $('updateDownloadBtn');
+    if (link) link.href = updateDownloadUrl;
+    const continueBtn = $('updateContinueBtn');
+    if (continueBtn) continueBtn.hidden = !wasAcknowledged;
+    const footnote = $('updateGateFootnote');
+    if (footnote) {
+      footnote.textContent = wasAcknowledged
+        ? 'Link di aggiornamento aperto. Dopo l’aggiornamento ricarica il gioco, oppure continua con la versione attuale.'
+        : 'Il gioco resta bloccato finché non apri il link di aggiornamento.';
+    }
+    updateGateActive = true;
+    $('updateGate').classList.add('open');
+    document.body.classList.add('update-locked');
+    // Stop any run in progress and close other dialogs behind the gate.
+    clearAllInputs();
+    resetStickState();
+    keyBindCapture = null;
+    closeModal();
+    cancelChestAnimation();
+    $('chestModal').classList.remove('open');
+    if (state === 'play') pause();
+    try { $('updateDownloadBtn').focus({ preventScroll: true }); } catch (_) {}
+  }
+
+  function hideUpdateGate() {
+    updateGateActive = false;
+    updateGateAcknowledged = false;
+    $('updateGate').classList.remove('open');
+    document.body.classList.remove('update-locked');
+  }
+
+  async function checkForUpdates(opts = {}) {
+    const manual = !!opts.manual;
+    if (updateCheckInFlight) return { status: 'busy' };
+    if (navigator.onLine === false) {
+      console.warn('[MaskedGurnoor] Controllo aggiornamenti saltato: nessuna connessione.');
+      log('WARN', 'Controllo aggiornamenti saltato: offline');
+      if (manual) toast('Nessuna connessione: riprova più tardi');
+      return { status: 'offline' };
+    }
+    updateCheckInFlight = true;
+    try {
+      const { data } = await fetchUpdateManifest();
+      const info = normalizeRemoteVersion(data);
+      if (!info) throw new Error('Formato version.json non valido');
+      if (isRemoteVersionNewer(info)) {
+        log('INFO', `Aggiornamento disponibile: ${GAME_VERSION} -> ${info.version}`);
+        renderUpdateGate(info);
+        return { status: 'update', info };
+      }
+      log('INFO', `Gioco aggiornato: ${GAME_VERSION}`);
+      if (updateGateActive) { hideUpdateGate(); toast('Gioco aggiornato!'); }
+      else if (manual) toast('Hai già la versione più recente');
+      return { status: 'current', info };
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      console.warn('[MaskedGurnoor] Controllo aggiornamenti non riuscito: ' + msg);
+      log('WARN', 'Controllo aggiornamenti non riuscito', msg);
+      if (manual) toast('Controllo aggiornamenti non disponibile');
+      return { status: 'error', error: msg };
+    } finally {
+      updateCheckInFlight = false;
+    }
+  }
+
+  $('updateDownloadBtn').addEventListener('click', () => {
+    Sound.unlock();
+    Sound.play('ui');
+    log('INFO', 'Link aggiornamento aperto', updateDownloadUrl);
+    setTimeout(() => {
+      updateGateAcknowledged = true;
+      const continueBtn = $('updateContinueBtn');
+      if (continueBtn) continueBtn.hidden = false;
+      const footnote = $('updateGateFootnote');
+      if (footnote) footnote.textContent = 'Link di aggiornamento aperto. Dopo l’aggiornamento ricarica il gioco, oppure continua con la versione attuale.';
+    }, 500);
+  });
+  $('updateCopyBtn').addEventListener('click', async () => {
+    Sound.unlock();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(updateDownloadUrl);
+        Sound.play('success');
+        toast('Link aggiornamento copiato');
+        return;
+      }
+    } catch (_) {}
+    toast('Copia non disponibile: apri AGGIORNA ORA');
+  });
+  $('updateRecheckBtn').addEventListener('click', () => {
+    Sound.unlock();
+    Sound.play('ui');
+    checkForUpdates({ manual: true });
+  });
+  $('updateContinueBtn').addEventListener('click', () => {
+    if (!updateGateAcknowledged) return;
+    Sound.unlock();
+    Sound.play('ui');
+    hideUpdateGate();
+  });
+
   function flushSave(reason = '') {
     try {
       syncBest();
@@ -6391,6 +6712,7 @@
   last = performance.now();
   requestAnimationFrame(frame);
   refreshCloudSession();
+  checkForUpdates();
 })();
 </script>
 </body>
