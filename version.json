@@ -3,6 +3,17 @@
   "versionCode": 423,
   "releaseDate": "2026-12-20",
   "changelog": [
+    "Allineamento versioni e pulizia controllo aggiornamenti su GitHub Pages",
+    "Integrazione login Google con Supabase e configurazione pagine legali",
+    "Aggiornamento icona app e sincronizzazione build"
+  ],
+  "downloadUrl": "https://github.com/navreet2317/MaskedGurnoor-s-tokyo-fight-game/releases/latest",
+  "forceUpdate": true
+}{
+  "version": "4.2.3",
+  "versionCode": 423,
+  "releaseDate": "2026-12-20",
+  "changelog": [
     "Versione iniziale con sistema di controllo aggiornamenti",
     "Fix salvataggio automatico all'uscita dal menu di pausa",
     "Ottimizzazioni mobile e supporto Capacitor"
