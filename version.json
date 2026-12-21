@@ -1,17 +1,13 @@
 {
-  "version": "5.0.1",
-  "versionCode": 501,
+  "version": "5.0.2",
+  "versionCode": 502,
   "releaseDate": "2026-12-21",
   "changelog": [
-    "Scaling boss e nemici basato sulla potenza reale del giocatore (HP, danno, velocità, furia, avidità, gear e progressione), senza appiattire la curva ai livelli alti.",
-    "Anti-cheese per élite e boss: dash/carica e zone telegrafate contro spam ripetitivo e camping statico.",
-    "Modificatori di wave (Frenesia, Armatura Pesante, Doppio Élite, Pioggia di Colpi, Imboscata, Mini-Boss, Duo sbilanciato) con badge e annuncio.",
-    "Nuovi nemici (Vipera d'Ombra, Colosso di Bronzo, Arcanista delle Ceneri) e nuovi boss (Inquisitore Cinerino, Crystal Warden) con look dedicato e fasi distinte.",
-    "Sistema rischio-ricompensa: bonus su coins, punti e drop che cresce con combo e wave pulite e cala se si subiscono colpi o parate nemiche.",
-    "Nuova impostazione Effetti Speciali (FULL / RIDOTTI / OFF) salvata nel profilo per dispositivi con lag, con telegraph sempre leggibili.",
-    "Economia: conversione 100 Coins = 1 Punto, refund esatto dei punti dagli upgrade e casse con apertura step-by-step (una ricompensa alla volta).",
-    "I personaggi si sbloccano solo dalle casse; cassa di fine partita solo con almeno 3 minuti di gioco effettivo.",
-    "Fix e stabilità: salvataggio locale/Cloud Save, modalità Equal e protocolli multiplayer invariati."
+    "Obiettivi a doppio track (Stile/Run e Lunga Durata) selezionabili dal giocatore con HUD dedicato.",
+    "Patti OP in solo per ottenere Casse Leggendarie, bloccati in modalità Equal e multiplayer.",
+    "Probabilità chest 50% Comune / 30% Raro / 15% Mitico / 5% Leggendario e gestione doppiati a scelta (converti in monete/punti o reroll).",
+    "Personalizzazione estetica su 5 slot (Elmetto, Chestplate, Cape, Gambali, Scarpe), badge e titoli con cornici e animazioni banner, più 3 preset rapidi.",
+    "Fix e rifiniture: controllo più stretto su Patti OP, blocchi d'azione in Equal, verifica activePact in commitRunLocal e allineamento versione 5.0.2."
   ],
   "downloadUrl": "https://github.com/navreet2317/MaskedGurnoor-s-tokyo-fight-game/releases/latest",
   "updateUrl": "https://github.com/navreet2317/MaskedGurnoor-s-tokyo-fight-game/releases/latest",
