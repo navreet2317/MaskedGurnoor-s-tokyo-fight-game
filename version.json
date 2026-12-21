@@ -1,23 +1,17 @@
 {
-  "version": "4.2.3",
-  "versionCode": 423,
-  "releaseDate": "2026-12-20",
+  "version": "5.0.0",
+  "versionCode": 500,
+  "releaseDate": "2026-12-21",
   "changelog": [
-    "Allineamento versioni e pulizia controllo aggiornamenti su GitHub Pages",
-    "Integrazione login Google con Supabase e configurazione pagine legali",
-    "Aggiornamento icona app e sincronizzazione build"
+    "Nuove Stanze / Lobby multiplayer online (Socket.io, server Render): crea una stanza o entra con codice, Team A / Team B, cambio team, chat stanza, Ready e avvio match dell'host.",
+    "1v1 Equal: qualsiasi fighter e lama selezionabili, statistiche forzate a livello 10 solo per il match senza mai modificare il salvataggio locale.",
+    "Custom / Team liberi: 2v1, 3v1 e N vs M con fighter, lame e livelli reali del tuo account.",
+    "Match first to 3 kill: HUD TEAM A - TEAM B, nome/HP/colore squadra sopra ogni giocatore, respawn, schermata vittoria/sconfitta con rivincita.",
+    "Cloud Save automatico su Supabase (tabella player_saves): ripristino dei progressi al login, upsert con debounce, salvataggio su uscita partita e indicatore '☁ Salvato' / '☁ Sincronizzazione...'.",
+    "I dati temporanei della modalità 1v1 Equal non vengono mai salvati su localStorage né su Supabase.",
+    "Connessione al server Render con gestione cold start e riconnessione automatica."
   ],
   "downloadUrl": "https://github.com/navreet2317/MaskedGurnoor-s-tokyo-fight-game/releases/latest",
-  "forceUpdate": true
-}{
-  "version": "4.2.3",
-  "versionCode": 423,
-  "releaseDate": "2026-12-20",
-  "changelog": [
-    "Versione iniziale con sistema di controllo aggiornamenti",
-    "Fix salvataggio automatico all'uscita dal menu di pausa",
-    "Ottimizzazioni mobile e supporto Capacitor"
-  ],
-  "downloadUrl": "https://github.com/navreet2317/MaskedGurnoor-s-tokyo-fight-game/releases/latest",
+  "updateUrl": "https://github.com/navreet2317/MaskedGurnoor-s-tokyo-fight-game/releases/latest",
   "forceUpdate": true
 }
