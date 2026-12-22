@@ -1184,6 +1184,7 @@
   #combo { min-height: 14px; }
   .hud-name { max-width: min(52vw, 360px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hud-coin { color: var(--gold); font-size: 13px; font-weight: 900; transition: transform 0.12s ease; }
+  .greed-badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: 8px; line-height: 1.35; font-weight: 1000; letter-spacing: 0.04em; color: #081120; background: linear-gradient(135deg, #ffcf56, #ff8a5c); vertical-align: middle; box-shadow: 0 0 8px rgba(255, 207, 86, 0.45); white-space: nowrap; }
   .hud-coin.pulse { animation: coinPop 0.3s ease; }
   @keyframes coinPop { 0% { transform: scale(1); } 45% { transform: scale(1.22); color: #fff3c4; } 100% { transform: scale(1); } }
   .hud-chest { margin-top: 4px; font-size: 8.5px; font-weight: 900; letter-spacing: 0.04em; color: #bfefff; }
@@ -1900,7 +1901,7 @@
   <div class="hud-pill" id="rightHud">
     <div class="hud-coin" id="hudCoinRow">🪙 <b id="coins">0</b></div>
     <div class="hud-meta hud-score">🏆 SCORE <b id="score">0</b></div>
-    <div class="hud-meta">PTS <b id="points">0</b> • TOT <b id="totalPts">0</b> • KILLS <b id="kills">0</b></div>
+    <div class="hud-meta">PTS <b id="points">0</b><span id="hudGreedBonus" class="greed-badge" style="display:none" title="Loot Greed attivo: punti abilità ×4">×4</span> • TOT <b id="totalPts">0</b> • KILLS <b id="kills">0</b></div>
     <button id="pauseBtn" type="button" aria-label="Metti in pausa">Ⅱ PAUSA</button>
   </div>
   <div id="keyHints" aria-label="Tasti abilità attuali"></div>
@@ -1916,7 +1917,7 @@
   <div class="top-bar">
     <div class="currency-group">
       <div class="pill coins"><span>🪙</span><b id="menuCoins">220</b><span class="lbl">COINS</span></div>
-      <div class="pill pts"><span>⚡</span><b id="menuPoints">120</b><span class="lbl">PTS</span></div>
+      <div class="pill pts"><span>⚡</span><b id="menuPoints">120</b><span class="lbl">PTS</span><span id="menuGreedBonus" class="greed-badge" style="display:none" title="Loot Greed attivo: punti abilità ×4">×4</span></div>
       <div class="pill best"><span>🏆</span><b id="best">0</b><span class="lbl">BEST</span></div>
       <button class="cloud-save-badge" id="cloudSaveBadge" type="button" title="Salvataggio cloud Supabase" aria-label="Stato salvataggio cloud"><span id="cloudSaveBadgeText">☁ Salvato</span></button>
     </div>
@@ -4434,6 +4435,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function updateMenu() {
     $('menuCoins').textContent = fmtNum(save.coins);
     $('menuPoints').textContent = fmtNum(save.points);
+    updateLootGreedUi();
     $('best').textContent = fmtNum(save.best);
     const accountButton = $('profileBtn');
     if (accountButton) {
@@ -4462,17 +4464,64 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     try { updateCloudSaveUI(); } catch (_) {}
   }
 
-  function getLootMultiplier(waveLevel) {
-    const greedLvl = save.up.greed || 0;
+  const LOOT_GREED_POINTS_MULT = 4;
+  function isLootGreedActive() {
+    return (Number(save && save.up && save.up.greed) || 0) > 0;
+  }
+  function lootGreedPointsMult() {
+    return isLootGreedActive() ? LOOT_GREED_POINTS_MULT : 1;
+  }
+  function updateLootGreedUi() {
+    const on = isLootGreedActive();
+    const hud = $('hudGreedBonus');
+    if (hud) hud.style.display = on ? 'inline-block' : 'none';
+    const menu = $('menuGreedBonus');
+    if (menu) menu.style.display = on ? 'inline-block' : 'none';
+  }
+  function getWaveLootBase(waveLevel) {
     const currentWave = waveLevel === undefined
       ? (state === 'play' ? wave : Math.max(1, Number(save.bestWave) || 1))
       : Math.max(1, Number(waveLevel) || 1);
-    return 1 + greedLvl * 0.14 + (currentWave - 1) * 0.08;
+    return 1 + (currentWave - 1) * 0.08;
+  }
+  // Coins: +14% per livello di Loot Greed, come prima. I PTS abilità usano una regola separata (×4 quando Loot Greed è attivo).
+  function getLootMultiplier(waveLevel) {
+    const greedLvl = save.up.greed || 0;
+    return getWaveLootBase(waveLevel) + greedLvl * 0.14;
+  }
+  function getAbilityPointsMultiplier(waveLevel) {
+    return getWaveLootBase(waveLevel) * lootGreedPointsMult();
+  }
+  // Punti abilità a importo fisso (obiettivi, daily, doppioni): applica solo il fattore ×4 di Loot Greed, una volta sola.
+  function scaleLootGreedPoints(points) {
+    return Math.max(0, Math.round((Number(points) || 0) * lootGreedPointsMult()));
   }
 
   function getUpgradeCost(k, lvlOverride) {
     const lvl = lvlOverride === undefined ? (save.up[k] || 0) : Math.max(0, Math.floor(Number(lvlOverride) || 0));
     return 90 + lvl * 65 + Math.floor(lvl * lvl * 4);
+  }
+
+  // Somma esatta dei costi dal livello attuale per N livelli (no prezzo piatto).
+  function getTotalUpgradeCost(key, fromLevel, n) {
+    const L = Math.max(0, Math.floor(Number(fromLevel) || 0));
+    let N = Math.max(1, Math.floor(Number(n) || 1));
+    let total = 0;
+    for (let i = 0; i < N; i++) total += getUpgradeCost(key, L + i);
+    return total;
+  }
+
+  // Numero massimo di livelli acquistabili con i PTS disponibili (cap 1000).
+  function getMaxAffordableUpgradeLevels(key) {
+    const cur = Math.max(0, Math.floor(Number(save.up[key] || 0)));
+    const pts = Math.max(0, Number(save.points) || 0);
+    let n = 0, spent = 0;
+    for (let i = 0; i < 1000; i++) {
+      const c = getUpgradeCost(key, cur + n);
+      if (spent + c <= pts) { spent += c; n++; }
+      else break;
+    }
+    return n;
   }
 
   // 100 Coins = 1 Punto. Usa solo multipli interi di 100, così nessuna frazione va persa.
@@ -4500,6 +4549,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     save.points = safeInt(save.points + refund, 0, 0, MAX_CURRENCY);
     persist();
     updateHud();
+    updateLootGreedUi();
     return refund;
   }
 
@@ -4825,7 +4875,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     { key: 'atk', name: 'Blade Edge', ico: '⚔️', desc: '+14% danno per livello', value: lvl => `+${Math.round(lvl * 14)}% DMG` },
     { key: 'spd', name: 'Swiftness', ico: '💨', desc: '+8% velocità per livello', value: lvl => `+${Math.round(lvl * 8)}% SPD` },
     { key: 'fury', name: 'Mask Fury', ico: '🔥', desc: '+16% guadagno Fury per livello', value: lvl => `+${Math.round(lvl * 16)}% FURY` },
-    { key: 'greed', name: 'Loot Greed', ico: '💰', desc: '+14% Coins & PTS guadagnati', value: lvl => `+${Math.round(lvl * 14)}% LOOT` },
+    { key: 'greed', name: 'Loot Greed', ico: '💰', desc: 'PTS abilità ×4 quando attivo (LV ≥ 1). +14% Coins per livello.', value: lvl => lvl > 0 ? `×4 PTS ABILITÀ • +${Math.round(lvl * 14)}% COINS` : 'PTS ×4 AL LV 1 • +0% COINS' },
     { key: 'score', name: 'Bounty Hunter', ico: '🏆', desc: '+25% punti classifica per ogni kill', value: lvl => `+${Math.round(lvl * 25)}% SCORE` }
   ];
 
@@ -5070,6 +5120,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       save.points -= c;
       save.up[k] = (save.up[k] || 0) + 1;
       persist();
+      updateLootGreedUi();
       openShop('up', { preserveScroll: true });
       Sound.play(c >= 1500 ? 'shopBig' : 'buy');
       toast(`Livello ${save.up[k]} sbloccato!`);
@@ -5263,7 +5314,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return { rarity: tier, emoji: emoji || '💰', title: `+${fmtNum(amount)} COINS`, sub: sub || 'Monete per il tuo equipaggiamento.', kind: 'coins', amount };
   }
   function lootPoints(tier, min, max, mult, emoji, sub) {
-    const amount = Math.round((min + Math.random() * (max - min)) * mult);
+    const amount = Math.round((min + Math.random() * (max - min)) * mult * lootGreedPointsMult());
     return { rarity: tier, emoji: emoji || '⚡', title: `+${fmtNum(amount)} PTS`, sub: sub || 'Punti upgrade.', kind: 'points', amount };
   }
   function lootPiece(piece) {
@@ -5334,7 +5385,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (r < 0.48) { const b = randomFrom(LOOK_BADGES.filter(x => x.rarity === 'common'), x => x.id === excludeId); if (b) return lootBadge(b); }
       if (r < 0.58) { const t = randomFrom(LOOK_TITLES.filter(x => x.rarity === 'common'), x => x.id === excludeId); if (t) return lootTitle(t); }
       if (r < 0.76) return lootCoins(tier, 150, 260, mult, '🪙', 'Monete dal tetto.');
-      if (r < 0.84) return lootPoints(tier, 50, 95, mult, '⚡', 'Piccolo bundle di punti.');
+      if (r < 0.84) return lootPoints(tier, 50, 95, getWaveLootBase(), '⚡', 'Piccolo bundle di punti.');
       if (r < 0.92) { const fi = randomFrom(fightersByTiers(['common']), x => x.id === excludeId); if (fi) return fighterDropLoot(tier, fi); }
       if (r < 0.98) return lootItem(tier, 'potion', 1);
       return lootItem(tier, 'key', 1);
@@ -5346,7 +5397,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (r < 0.56) { const sw = randomFrom(lockedSwordsByTiers(['rare', 'mythic']), x => x.id === excludeId); if (sw) return lootSword(tier, sw); }
       if (r < 0.66) { const fi = randomFrom(fightersByTiers(['rare', 'mythic']), x => x.id === excludeId); if (fi) return fighterDropLoot(tier, fi); }
       if (r < 0.76) return lootCoins(tier, 320, 520, mult, '💰', 'Bottino raro.');
-      if (r < 0.82) return lootPoints(tier, 100, 180, mult, '⚡', 'Bundle raro di punti.');
+      if (r < 0.82) return lootPoints(tier, 100, 180, getWaveLootBase(), '⚡', 'Bundle raro di punti.');
       if (r < 0.90) return lootItem(tier, 'potion', Math.random() < 0.35 ? 2 : 1);
       if (r < 0.94) return lootItem(tier, 'fury', 1);
       if (r < 0.96) return lootItem(tier, 'key', 1);
@@ -5364,7 +5415,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return { rarity: tier, emoji: '🧬', title: label, sub: 'STAT UPGRADE GRATUITO!', kind: 'upgrade', upKey: k };
       }
       if (r < 0.78) return lootCoins(tier, 620, 980, mult, '👑', 'Jackpot mitico.');
-      if (r < 0.83) return lootPoints(tier, 220, 360, mult, '⚡', 'Bundle mitico di punti.');
+      if (r < 0.83) return lootPoints(tier, 220, 360, getWaveLootBase(), '⚡', 'Bundle mitico di punti.');
       if (r < 0.86) return relicSword(tier);
       if (r < 0.88) return relicFighter(tier);
       if (r < 0.92) return randomBoostItem(tier);
@@ -5383,7 +5434,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (r < 0.64) return secretSword(tier);
     if (r < 0.74) return secretFighter(tier);
     if (r < 0.84) return lootCoins(tier, 1400, 2200, mult, '👑', 'MEGA COIN JACKPOT!');
-    if (r < 0.90) return lootPoints(tier, 450, 700, mult, '⚡', 'Bundle leggendario di punti.');
+    if (r < 0.90) return lootPoints(tier, 450, 700, getWaveLootBase(), '⚡', 'Bundle leggendario di punti.');
     if (r < 0.93) {
       const stats = [['hp', 'Vitality (+1 LVL)'], ['atk', 'Blade Edge (+1 LVL)'], ['spd', 'Swiftness (+1 LVL)'], ['fury', 'Mask Fury (+1 LVL)'], ['greed', 'Loot Greed (+1 LVL)'], ['score', 'Bounty Hunter (+1 LVL)']];
       const [k, label] = stats[Math.floor(Math.random() * stats.length)];
@@ -5467,7 +5518,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const mult = getLootMultiplier();
     const r = Math.random();
     if (r < 0.30) return lootCoins('rare', 240, 420, mult, '🪙', 'BONUS RARO • monete extra');
-    if (r < 0.55) return lootPoints('rare', 80, 140, mult, '⚡', 'BONUS RARO • punti extra');
+    if (r < 0.55) return lootPoints('rare', 80, 140, getWaveLootBase(), '⚡', 'BONUS RARO • punti extra');
     if (r < 0.75) return lootItem('rare', 'potion', 1);
     if (r < 0.90) return lootItem('rare', 'fury', 1);
     return randomBoostItem('rare');
@@ -5476,7 +5527,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const mult = getLootMultiplier();
     const r = Math.random();
     if (r < 0.30) return lootCoins('mythic', 420, 700, mult, '💰', 'BONUS MITICO • monete extra');
-    if (r < 0.55) return lootPoints('mythic', 140, 230, mult, '⚡', 'BONUS MITICO • punti extra');
+    if (r < 0.55) return lootPoints('mythic', 140, 230, getWaveLootBase(), '⚡', 'BONUS MITICO • punti extra');
     if (r < 0.72) return randomBoostItem('mythic');
     if (r < 0.86) return lootItem('mythic', 'key', 1);
     return lootItem('mythic', 'potion', 2);
@@ -5485,7 +5536,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const mult = getLootMultiplier();
     const r = Math.random();
     if (r < 0.50) return lootCoins('legendary', 600, 1000, mult, '👑', 'BONUS LEGGENDARIO • mega monete extra');
-    if (r < 0.80) return lootPoints('legendary', 200, 340, mult, '⚡', 'BONUS LEGGENDARIO • punti extra');
+    if (r < 0.80) return lootPoints('legendary', 200, 340, getWaveLootBase(), '⚡', 'BONUS LEGGENDARIO • punti extra');
     if (r < 0.92) return randomBoostItem('legendary');
     return lootItem('legendary', 'key', 1);
   }
@@ -5559,10 +5610,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return false;
   }
   function duplicateConvertValue(loot) {
-    if (loot.rarity === 'legendary') return { coins: 600, points: 160 };
-    if (loot.rarity === 'mythic') return { coins: 350, points: 100 };
-    if (loot.rarity === 'rare') return { coins: 200, points: 55 };
-    return { coins: 110, points: 30 };
+    const mp = lootGreedPointsMult();
+    if (loot.rarity === 'legendary') return { coins: 600, points: Math.max(0, Math.round(160 * mp)) };
+    if (loot.rarity === 'mythic') return { coins: 350, points: Math.max(0, Math.round(100 * mp)) };
+    if (loot.rarity === 'rare') return { coins: 200, points: Math.max(0, Math.round(55 * mp)) };
+    return { coins: 110, points: Math.max(0, Math.round(30 * mp)) };
   }
   function applyChestLoot(loot) {
     if (!loot || loot.applied) return;
@@ -5592,7 +5644,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
     }
     else if (loot.kind === 'sword') { if (!save.ownedSwords.includes(loot.itemId)) save.ownedSwords.push(loot.itemId); }
-    else if (loot.kind === 'upgrade') { if (loot.upKey && save.up[loot.upKey] !== undefined) save.up[loot.upKey] = safeInt(save.up[loot.upKey] + 1, 0, 0, 100000); }
+    else if (loot.kind === 'upgrade') { if (loot.upKey && save.up[loot.upKey] !== undefined) { save.up[loot.upKey] = safeInt(save.up[loot.upKey] + 1, 0, 0, 100000); if (loot.upKey === 'greed') updateLootGreedUi(); } }
     else if (loot.kind === 'item') {
       if (!save.items) save.items = defaultItems();
       const id = loot.itemId;
@@ -6316,11 +6368,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (save.day === key) { Sound.play('error'); return toast('Hai già riscosso il premio di oggi'); }
     save.day = key;
     save.coins += 220;
-    save.points += 100;
+    const dailyPoints = scaleLootGreedPoints(100);
+    save.points = safeInt((Number(save.points) || 0) + dailyPoints, 0, 0, MAX_CURRENCY);
     save.chests++;
     persist();
     Sound.play('pickup');
-    toast('Daily reward: +220 coins, +100 pts e +1 chest!');
+    toast(`Daily reward: +220 coins, +${fmtNum(dailyPoints)} pts${isLootGreedActive() ? ' (×4 💰)' : ''} e +1 chest!`);
   }
 
   // ==========================================================
@@ -6499,7 +6552,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       const rew = [];
       const r = def.reward || {};
       if (r.coins) rew.push(`+${fmtNum(r.coins)}🪙`);
-      if (r.points) rew.push(`+${fmtNum(r.points)}⚡`);
+      if (r.points) rew.push(`+${fmtNum(scaleLootGreedPoints(r.points))}⚡${isLootGreedActive() ? ' (×4 💰)' : ''}`);
       if (r.cosmetic) { const pc = LOOK_PIECES_BY_ID.get(r.cosmetic.id); if (pc) rew.push(`🎨 ${pc.name}`); }
       if (r.badge) { const b = LOOK_BADGE_BY_ID.get(r.badge); if (b) rew.push(`🏅 ${b.name}`); }
       if (r.title) { const t = LOOK_TITLE_BY_ID.get(r.title); if (t) rew.push(`📜 ${t.name}`); }
@@ -6579,7 +6632,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const r = def.reward || {};
     let extra = '';
     if (r.coins) { save.coins = safeInt((Number(save.coins) || 0) + r.coins, 0, 0, MAX_CURRENCY); extra += ` +${fmtNum(r.coins)}🪙`; }
-    if (r.points) { save.points = safeInt((Number(save.points) || 0) + r.points, 0, 0, MAX_CURRENCY); extra += ` +${fmtNum(r.points)}⚡`; }
+    if (r.points) { const pts = scaleLootGreedPoints(r.points); save.points = safeInt((Number(save.points) || 0) + pts, 0, 0, MAX_CURRENCY); extra += ` +${fmtNum(pts)}⚡${isLootGreedActive() ? ' (×4 💰)' : ''}`; }
     extra += grantLookReward(r);
     toast(`🎯 OBIETTIVO COMPLETATO: ${def.name}${extra}`, 3200);
     Sound.play('success');
@@ -7757,6 +7810,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   function updateHud() {
+    updateLootGreedUi();
     if (!player) return;
     const f = mpFighterDef();
     const s = mpSwordDef();
@@ -8163,11 +8217,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function awardKill(e, bonusMult = 1) {
     const riskMult = mp.active ? 1 : risk.mult;
     const lootMult = getLootMultiplier(wave) * bonusMult * riskMult;
+    const pointsMult = getAbilityPointsMultiplier(wave) * bonusMult * riskMult;
     const baseCoins = e.rewardCoins ?? (e.boss ? 160 : e.brute ? 48 : 26);
     const basePts = e.rewardPts ?? (e.boss ? 95 : e.brute ? 28 : 14);
     const baseScore = e.rewardScore ?? (e.boss ? 850 : e.brute ? 240 : 110);
     const rewardCoins = Math.max(1, Math.round(baseCoins * lootMult));
-    const rewardPts = Math.max(1, Math.round(basePts * lootMult));
+    const rewardPts = Math.max(1, Math.round(basePts * pointsMult));
     save.coins += rewardCoins;
     save.points += rewardPts;
     kills++;
@@ -8189,7 +8244,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (e.boss) {
       Sound.play('bossDown', e.bossKind);
       if (player) player.hp = Math.min(player.maxHp, player.hp + 20);
-      toast(`${e.icon || '👹'} ${e.title || 'BOSS'} DEFEATED! +${rewardCoins} 🪙 • +${rewardPts} PTS`, 2600);
+      toast(`${e.icon || '👹'} ${e.title || 'BOSS'} DEFEATED! +${rewardCoins} 🪙 • +${rewardPts} PTS${isLootGreedActive() ? ' (×4 💰)' : ''}`, 2600);
       flash = Math.max(flash, 0.22);
       flashColor = e.accent || '#ffcf56';
       shake = Math.max(shake, 16);
